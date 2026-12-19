@@ -3,444 +3,372 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#071522">
-<title>Factory Engineer Simulator — Prototype 02</title>
+<meta name="theme-color" content="#071521">
+<title>Factory Engineer Simulator — Industrial RPG</title>
 <style>
-:root{--bg:#071522;--panel:rgba(7,21,34,.9);--line:rgba(125,190,220,.28);--cyan:#56ccf2;--yellow:#f2c94c;--white:#eaf4fa;--muted:#9bb4c5}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none;overscroll-behavior:none}
-canvas{display:block;width:100%;height:100%;touch-action:none}
-button{color:var(--white);font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#topbar{position:fixed;z-index:5;top:env(safe-area-inset-top,8px);left:9px;right:9px;display:flex;justify-content:space-between;align-items:flex-start;gap:7px;pointer-events:none}
-.brand,.hud,.glass,.camera button,.actionBtn{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);border-radius:12px}
-.brand{padding:8px 10px;font-size:11px;font-weight:850;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-weight:500;letter-spacing:0}
-.hud{padding:7px 9px;font-size:10px;color:#b9d1df;text-align:right;line-height:1.5}.hud strong{color:var(--cyan)}
-.camera{position:fixed;z-index:6;top:67px;right:9px;display:flex;gap:5px}
-.camera button{padding:9px 11px;font-size:10px;font-weight:700}
-.camera button.active{border-color:var(--cyan);color:var(--cyan);background:rgba(25,89,117,.65);box-shadow:0 0 14px #56ccf222}
-#joystick{position:fixed;z-index:6;left:18px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:116px;height:116px;border-radius:50%;border:1px solid rgba(180,220,240,.34);background:rgba(8,25,40,.45);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 22px #0003}
-#stick{width:48px;height:48px;border-radius:50%;background:rgba(86,204,242,.62);border:2px solid rgba(220,245,255,.72);box-shadow:0 0 18px rgba(86,204,242,.25);pointer-events:none}
-#actions{position:fixed;z-index:6;right:14px;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-#hint{font-size:10px;color:#c4d8e5;background:var(--panel);padding:7px 9px;border:1px solid var(--line);border-radius:9px;max-width:190px;text-align:right}
-.actionRow{display:flex;gap:7px;align-items:center}
-.actionBtn{padding:11px 13px;font-size:10px;font-weight:800;min-width:66px}
-#interact{background:rgba(242,201,76,.96);color:#15212a;border:0;border-radius:13px;padding:14px 18px;font-weight:900;min-width:105px;box-shadow:0 5px 20px #0006}
-#sprint.active{border-color:var(--yellow);color:var(--yellow);background:#574719aa}
-#machinePanel{position:fixed;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 30px));padding:16px;background:rgba(5,17,29,.97);border:1px solid rgba(86,204,242,.58);border-radius:16px;display:none;box-shadow:0 15px 50px #000a}
-#machinePanel h2{margin:0 0 4px;font-size:17px}#machinePanel p{margin:0 0 13px;color:var(--muted);font-size:11px}
-.stat{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #ffffff18;font-size:11px}.stat b{color:var(--cyan)}
-#closePanel{margin-top:12px;width:100%;padding:10px;border:1px solid var(--line);background:#15374a;border-radius:9px}
-#toast{position:fixed;z-index:30;top:50%;left:50%;transform:translate(-50%,-50%);background:#071522ef;border:1px solid var(--cyan);border-radius:10px;padding:10px 14px;font-size:11px;display:none;pointer-events:none;text-align:center;max-width:85vw}
-#errorBox{display:none;position:fixed;z-index:99;left:10px;right:10px;top:50%;transform:translateY(-50%);background:#2b1010;color:#fff;padding:14px;border:1px solid #ff7777;border-radius:12px;font:12px/1.5 system-ui;white-space:pre-wrap;max-height:65vh;overflow:auto}
-#footer{position:fixed;z-index:4;left:50%;bottom:5px;transform:translateX(-50%);font-size:9px;color:#8ba4b4;white-space:nowrap;pointer-events:none;text-shadow:0 1px 4px #000}
-#modeLabel{position:fixed;z-index:4;top:116px;left:10px;padding:5px 8px;border-radius:7px;background:#07152299;color:#a9c4d4;font-size:9px;letter-spacing:.08em;pointer-events:none}
-@media(min-width:800px){#joystick{width:130px;height:130px;left:28px;bottom:28px}#stick{width:54px;height:54px}.camera{top:78px}.camera button{font-size:11px}#actions{right:25px;bottom:28px}}
-@media(orientation:portrait){#footer{display:none}#topbar .brand{font-size:9px}.camera{top:66px}.camera button{padding:8px 9px}#joystick{width:105px;height:105px}#stick{width:44px;height:44px}}
+:root{--bg:#071521;--panel:rgba(9,25,39,.92);--panel2:rgba(15,37,54,.88);--line:rgba(119,177,204,.28);--cyan:#58d4f4;--yellow:#efc64c;--text:#e9f2f7;--muted:#91a8b8;--red:#ff727d;--green:#7cdbad}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;outline:none}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:rgba(13,32,48,.88);border-radius:12px;padding:10px 14px;cursor:pointer;user-select:none}
+button:active{transform:scale(.97)}button.primary{background:var(--yellow);border-color:var(--yellow);color:#14202a;font-weight:800}button.active{border-color:var(--cyan);background:rgba(42,139,169,.28);color:var(--cyan)}
+#boot{position:fixed;inset:0;display:grid;place-items:center;background:#071521;z-index:100;font-weight:700;letter-spacing:.08em}
+#hud{position:fixed;inset:0;pointer-events:none;display:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(12px);box-shadow:0 12px 32px #0003}
+#brand{position:absolute;left:16px;top:14px;padding:11px 14px;min-width:230px}
+#brand b{font-size:13px;letter-spacing:.1em}#brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+#status{position:absolute;right:16px;top:14px;padding:10px 13px;text-align:right;font-size:12px;line-height:1.6}
+#status strong{color:var(--cyan)}
+#cameraBar{position:absolute;right:16px;top:86px;display:flex;gap:7px;pointer-events:auto}
+#cameraBar button{font-size:12px;padding:9px 12px}
+#playerCard{position:absolute;left:16px;top:88px;padding:10px 12px;min-width:190px;font-size:12px}
+#playerCard strong{color:var(--yellow)}#xpTrack{height:5px;background:#1e3546;border-radius:5px;margin-top:7px;overflow:hidden}#xpFill{height:100%;width:0;background:var(--cyan)}
+#objective{position:absolute;right:16px;bottom:112px;width:min(260px,42vw);padding:12px;font-size:12px;line-height:1.5}
+#objective b{color:var(--yellow);display:block;margin-bottom:4px}
+#joystick{position:absolute;left:22px;bottom:24px;width:132px;height:132px;border-radius:50%;border:1px solid #83a5ba66;background:#1b344655;pointer-events:auto;touch-action:none}
+#stick{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#55c9e8aa;border:2px solid #b8efff;box-shadow:0 0 18px #43c9ed55}
+#actions{position:absolute;right:18px;bottom:22px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto}
+#actions button{min-width:104px;font-weight:700}
+#actions .smallrow{display:flex;gap:7px}
+#interact{min-width:132px!important;min-height:54px;font-size:15px}
+#lookHint{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);color:#91a8b8;font-size:10px;text-align:center;white-space:nowrap}
+#toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);padding:11px 16px;max-width:85vw;text-align:center;font-size:13px;opacity:0;transition:opacity .2s;white-space:normal}
+#toast.show{opacity:1}
+#crosshair{position:absolute;left:50%;top:50%;width:9px;height:9px;border:1px solid #d7f5ff;border-radius:50%;transform:translate(-50%,-50%);opacity:.55}
+#startScreen,#modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:linear-gradient(135deg,#06121eeb,#0b2639ee);padding:18px;overflow:auto}
+.screenCard{width:min(920px,100%);max-height:94vh;overflow:auto;padding:22px;border:1px solid var(--line);border-radius:20px;background:rgba(8,24,37,.96);box-shadow:0 20px 70px #0008}
+.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:.18em;font-weight:800}
+h1{font-size:clamp(24px,5vw,42px);line-height:1.05;margin:9px 0}h2{font-size:19px;margin:8px 0}p{color:#b5c7d2;line-height:1.55;font-size:13px}
+.professions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.prof{padding:13px;text-align:left;min-height:116px}.prof.selected{border-color:var(--yellow);background:#463b1c55}.prof b{display:block;color:var(--text);font-size:13px;margin-bottom:6px}.prof span{font-size:11px;color:var(--muted);line-height:1.4;display:block}
+.startActions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
+#modal{display:none;z-index:60;background:#020a10bb}
+#modal .screenCard{width:min(560px,100%)}
+.modalHead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.statGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}
+.stat{padding:10px;background:#132b3d;border-radius:10px;font-size:12px}.stat small{display:block;color:var(--muted);margin-bottom:4px}
+.actionList{display:grid;gap:8px;margin-top:12px}
+.actionList button{text-align:left}
+#mobileHint{display:none}
+@media(max-width:650px){
+ #brand{left:8px;top:8px;min-width:0;padding:8px 10px}#brand b{font-size:10px}#brand small{font-size:9px}
+ #status{right:8px;top:8px;padding:7px 9px;font-size:10px}
+ #cameraBar{right:8px;top:67px;gap:4px}#cameraBar button{padding:7px 8px;font-size:10px}
+ #playerCard{left:8px;top:65px;min-width:150px;padding:8px;font-size:10px}
+ #objective{right:8px;bottom:100px;width:180px;font-size:10px;padding:9px}
+ #joystick{left:12px;bottom:14px;width:112px;height:112px}#stick{width:46px;height:46px;margin:-23px}
+ #actions{right:10px;bottom:12px;gap:6px}#actions button{min-width:84px;padding:9px;font-size:11px}#interact{min-width:112px!important;min-height:47px;font-size:13px}
+ #lookHint{font-size:9px;bottom:2px}
+ .professions{grid-template-columns:repeat(2,1fr)}.screenCard{padding:16px}
+}
+@media(orientation:portrait) and (max-width:800px){#mobileHint{display:block;position:fixed;z-index:80;top:50%;left:50%;transform:translate(-50%,-50%);padding:14px 18px;background:#071521ed;border:1px solid var(--cyan);border-radius:12px;text-align:center;font-size:12px;pointer-events:none}}
 </style>
-</head>
-<body>
-<div id="topbar">
- <div class="brand">FACTORY ENGINEER SIMULATOR<small>INDUSTRIAL RPG · PROTOTYPE 02</small></div>
- <div class="hud">AREA: <strong>ASSEMBLY HALL</strong><br>SHIFT 1 · 08:00</div>
-</div>
-<div class="camera">
- <button data-cam="fps">FPS</button><button data-cam="tps" class="active">TPS</button><button data-cam="strategic">STRATEGIC</button>
-</div>
-<div id="modeLabel">THIRD PERSON VIEW</div>
-<div id="joystick"><div id="stick"></div></div>
-<div id="actions">
- <div id="hint">Jelajahi area dan dekati mesin untuk inspeksi.</div>
- <div class="actionRow"><button id="sprint" class="actionBtn">SPRINT</button><button id="interact">INTERACT</button></div>
-</div>
-<div id="machinePanel">
- <h2 id="machineName">Machine</h2><p id="machineType">Production equipment</p>
- <div class="stat"><span>Status</span><b id="machineStatus">RUNNING</b></div>
- <div class="stat"><span>Cycle time</span><b id="machineCycle">12 sec/unit</b></div>
- <div class="stat"><span>Availability</span><b id="machineAvail">96%</b></div>
- <div class="stat"><span>Condition</span><b id="machineCondition">Good</b></div>
- <button id="closePanel">CLOSE INSPECTION</button>
-</div>
-<div id="toast"></div><div id="errorBox"></div>
-<div id="footer">JOYSTICK: MOVE · DRAG SCENE: LOOK · SPRINT: RUN · CAMERA: SWITCH</div>
-
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
-<script>
-(function(){
- const showError=(title,detail)=>{
-  const box=document.getElementById('errorBox');
-  if(box){box.style.display='block';box.textContent=title+'\\n'+detail+'\\n\\nCoba refresh halaman. Jika berulang, kirim screenshot ini.';}
- };
- window.addEventListener('error',e=>showError('GAME ERROR',String(e.message||'Unknown error')+'\\n'+(e.filename||'')+':'+(e.lineno||'')));
- window.addEventListener('unhandledrejection',e=>showError('MODULE ERROR',String(e.reason||e)));
- window.addEventListener('orientationchange',()=>setTimeout(()=>window.dispatchEvent(new Event('resize')),250));
-})();
-</script>
-
+</head>
+<body>
+<div id="game"></div><div id="boot">INITIALIZING FACTORY SYSTEM…</div>
+<div id="startScreen">
+ <div class="screenCard">
+  <div class="eyebrow">INDUSTRIAL RPG · PLAYABLE PROTOTYPE</div>
+  <h1>FACTORY ENGINEER<br><span style="color:var(--cyan)">SIMULATOR</span></h1>
+  <p>Experience the factory as an engineer, not just as a manager. Jelajahi production floor, temukan masalah, lakukan inspeksi, dan bangun reputasi karier.</p>
+  <h2>Pilih profesi awal</h2>
+  <div class="professions" id="professionList"></div>
+  <p id="professionDescription">Setiap profesi memiliki atribut awal berbeda. Semua jalur tetap dapat mempelajari disiplin engineering lainnya.</p>
+  <div class="startActions">
+   <button id="continueBtn">CONTINUE</button><button class="primary" id="newGameBtn">START CAREER</button>
+  </div>
+ </div>
+</div>
+<div id="hud">
+ <div id="brand" class="panel"><b>FACTORY ENGINEER SIMULATOR</b><small>INDUSTRIAL RPG · PROTOTYPE 02</small></div>
+ <div id="status" class="panel">AREA: <strong>ASSEMBLY HALL</strong><br><span id="clock">SHIFT 1 · 08:00</span></div>
+ <div id="playerCard" class="panel"><strong id="rank">JUNIOR ENGINEER</strong><div id="playerName">Industrial Engineer · LV 1</div><div id="xpTrack"><div id="xpFill"></div></div><small id="xpText">0 / 100 XP</small></div>
+ <div id="cameraBar"><button data-camera="fps" class="active">FPS</button><button data-camera="tps">TPS</button><button data-camera="strategic">STRATEGIC</button></div>
+ <div id="objective" class="panel"><b>FIRST ASSIGNMENT</b><span id="objectiveText">Dekati mesin Assembly Press A untuk melakukan inspeksi.</span></div>
+ <div id="crosshair"></div>
+ <div id="joystick"><div id="stick"></div></div>
+ <div id="actions">
+  <div class="smallrow"><button id="sprintBtn">SPRINT</button><button id="mapBtn">MAP</button></div>
+  <button id="interact" class="primary">INTERACT</button>
+ </div>
+ <div id="lookHint">JOYSTICK: MOVE · SWIPE AREA KANAN: LOOK · CAMERA: SWITCH</div>
+ <div id="toast" class="panel"></div>
+</div>
+<div id="modal"><div class="screenCard"><div class="modalHead"><div><div class="eyebrow" id="modalEyebrow">INTERACTION</div><h2 id="modalTitle">Machine</h2></div><button id="closeModal">✕</button></div><div id="modalBody"></div><div class="startActions" id="modalActions"></div></div></div>
+<div id="mobileHint">Putar perangkat ke mode landscape<br>untuk pengalaman bermain terbaik.</div>
 <script type="module">
 import * as THREE from 'three';
 
-// ---------- CORE / RENDERER ----------
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9bb6c3);
-scene.fog = new THREE.Fog(0x9bb6c3, 34, 100);
-
-const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
-document.body.prepend(renderer.domElement);
-
-const camera = new THREE.PerspectiveCamera(67, window.innerWidth/window.innerHeight, .1, 160);
-const clock = new THREE.Clock();
-const raycaster = new THREE.Raycaster();
-const V = (x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-
-// ---------- LIGHTING ----------
-scene.add(new THREE.HemisphereLight(0xe8f6ff,0x34414a,1.65));
-const sun = new THREE.DirectionalLight(0xfff0d6,2.0);
-sun.position.set(-12,22,10);
-sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
-sun.shadow.camera.left=-32; sun.shadow.camera.right=32;
-sun.shadow.camera.top=26; sun.shadow.camera.bottom=-26;
-sun.shadow.bias=-0.0003;
-scene.add(sun);
-
-// ---------- MATERIALS / WORLD ----------
-const mat=(color,roughness=.75,metalness=.05)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-const M={
- floor:mat(0x687982), wall:mat(0xb9c6c9), dark:mat(0x263844), yellow:mat(0xf2c94c),
- blue:mat(0x287da3), steel:mat(0x899ba4,.42,.55), green:mat(0x3a9b72),
- glass:mat(0x6e9eae,.3,.15), white:mat(0xdce5e8), orange:mat(0xd9823b)
+const $=id=>document.getElementById(id);
+const state={
+ profession:'industrial',level:1,xp:0,xpNext:100,reputation:0,
+ camera:'fps',started:false,sprint:false,modal:false,questStep:0,
+ shiftMinutes:480,elapsed:0,move:{x:0,y:0},look:{x:0,y:0},
+ machines:[],nearby:null,player:null,playerGroup:null,walkPhase:0,
+ saved:false,qualityIssues:0
 };
-const colliders=[];
-function box(w,h,d,m,x,y,z,parent=scene,collide=false){
- const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
- o.position.set(x,y,z); o.castShadow=true; o.receiveShadow=true; parent.add(o);
- if(collide) colliders.push({x:x+(parent===scene?0:parent.position.x),z:z+(parent===scene?0:parent.position.z),hx:w/2,hz:d/2});
- return o;
+const professions=[
+ {id:'production',name:'Production Engineer',desc:'Production planning, output control, line performance.',stats:{technical:3,analysis:3,problem:3,leadership:2,operation:4}},
+ {id:'industrial',name:'Industrial Engineer',desc:'Work study, productivity, line balancing, lean improvement.',stats:{technical:3,analysis:5,problem:4,leadership:3,operation:2}},
+ {id:'maintenance',name:'Maintenance Engineer',desc:'Reliability, troubleshooting, preventive maintenance.',stats:{technical:5,analysis:3,problem:5,leadership:2,operation:3}},
+ {id:'quality',name:'Quality Engineer',desc:'Inspection, defect prevention, quality assurance.',stats:{technical:4,analysis:5,problem:3,leadership:2,operation:3}},
+ {id:'manufacturing',name:'Manufacturing Engineer',desc:'Process design, tooling, equipment and methods.',stats:{technical:5,analysis:3,problem:4,leadership:2,operation:3}},
+ {id:'hse',name:'HSE Engineer',desc:'Safety systems, risk assessment and safe operations.',stats:{technical:3,analysis:4,problem:3,leadership:4,operation:3}}
+];
+let scene,camera,renderer,clock,world,player,playerBody,cameraTarget,raycaster;
+let keys={};let joystickActive=false;let joyOrigin={x:0,y:0};let lookPointer=null;let lastFrame=0;
+const mat=(color,roughness=.8,metalness=.05)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const M={
+ floor:mat('#263846'),wall:mat('#8b9ba4'),dark:mat('#172b39'),yellow:mat('#e6b93f'),cyan:mat('#48badb'),
+ machine:mat('#527184',.48,.45),machineDark:mat('#243d4d',.5,.4),white:mat('#dce6e9'),
+ green:mat('#3c9a72'),red:mat('#c84c50'),skin:mat('#c98f69'),navy:mat('#163c58'),glass:new THREE.MeshStandardMaterial({color:'#6fc8df',transparent:true,opacity:.28,roughness:.2})
+};
+function mesh(geo,material,x,y,z,parent=scene){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function box(w,h,d,material,x,y,z,parent=scene){return mesh(new THREE.BoxGeometry(w,h,d),material,x,y,z,parent)}
+function cylinder(rt,rb,h,material,x,y,z,parent=scene){return mesh(new THREE.CylinderGeometry(rt,rb,h,16),material,x,y,z,parent)}
+function addTextSprite(text,color='#eaf6fb'){
+ const c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=512;c.height=128;
+ ctx.fillStyle='rgba(5,18,29,.82)';ctx.fillRect(0,0,512,128);ctx.strokeStyle='#5bbfdc';ctx.lineWidth=4;ctx.strokeRect(3,3,506,122);
+ ctx.fillStyle=color;ctx.font='bold 38px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,64);
+ const tex=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));
+ s.scale.set(3.1,.78,1);return s;
 }
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(58,42),M.floor);
-floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
-const grid=new THREE.GridHelper(58,29,0x344d58,0x82939a);
-grid.position.y=.014; scene.add(grid);
-
-// Building shell and structural beams
-box(58,7,.5,M.wall,0,3.5,-21,scene,true);
-box(.5,7,42,M.wall,-29,3.5,0,scene,true);
-box(.5,7,42,M.wall,29,3.5,0,scene,true);
-for(let x=-24;x<=24;x+=12){
- box(.28,7,.28,M.steel,x,3.5,-20.6);
- box(.28,7,.28,M.steel,x,3.5,20.6);
- box(.22,.22,42,M.steel,x,6.8,0);
+function makeMachine(name,type,x,z,cycle,capacity){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ box(2.2,1.35,1.7,M.machine,0,.78,0,g);box(1.7,.18,1.35,M.machineDark,0,1.5,0,g);
+ box(.42,.42,.42,M.yellow,.72,1.78,-.38,g);box(.16,.7,.16,M.dark,-.65,1.75,.15,g);
+ cylinder(.23,.23,.22,M.cyan,0,1.64,.72,g);
+ const panel=box(.58,.42,.08,M.dark,-.72,1.15,-.88,g);panel.rotation.y=.12;
+ const lamp=cylinder(.07,.07,.08,M.green,.72,1.72,.43,g);
+ const label=addTextSprite(name);label.position.set(0,2.65,0);g.add(label);
+ const m={name,type,group:g,cycle,capacity,output:0,status:'RUNNING',health:100,material:30,lamp,inspected:false};
+ state.machines.push(m);return m;
 }
-for(let x=-20;x<=20;x+=8){
- box(3,1.6,.12,M.glass,x,5.1,-20.72);
- box(.18,6.8,.18,M.blue,x-2,3.4,-20.8);
- box(.18,6.8,.18,M.blue,x+2,3.4,-20.8);
+function createFactory(){
+ world=new THREE.Group();scene.add(world);
+ // large industrial hall
+ box(42,.25,34,M.floor,0,-.15,0,world);
+ for(let x=-20;x<=20;x+=10){box(.28,9,.28,M.dark,x,4.35,-16,world);box(.28,9,.28,M.dark,x,4.35,16,world)}
+ for(let z=-16;z<=16;z+=8){box(42,.28,.28,M.dark,-0,8.7,z,world)}
+ // rear and side walls with open front
+ box(42,9,.35,M.wall,0,4.35,-17,world);
+ box(.35,9,34,M.wall,-21,4.35,0,world);box(.35,9,34,M.wall,21,4.35,0,world);
+ // roof trusses
+ for(let z=-14;z<=14;z+=7){box(42,.18,.18,M.machineDark,0,8.35,z,world)}
+ // floor lanes
+ for(let z=-12;z<=12;z+=6)box(40,.025,.09,M.yellow,0,.01,z,world);
+ for(let x=-18;x<=18;x+=6)box(.07,.026,32,M.white,x,.012,0,world);
+ // production cells
+ makeMachine('ASSEMBLY PRESS A','Assembly',-8,-4,12,5);
+ makeMachine('WIRE CUTTER B','Cutting',0,-4,8,7);
+ makeMachine('INSPECTION C','Quality',8,-4,10,6);
+ // work tables and pallets
+ for(let i=0;i<5;i++){box(2,.9,1.2,M.machineDark,-15+i*7,.48,9,world);box(1.1,.5,.8,M.yellow,-15+i*7,1.15,9,world)}
+ // racks
+ for(let z=-10;z<=8;z+=4){box(.35,3,.35,M.red,17,1.5,z,world);box(3.5,.18,.35,M.machine,15.2,2.7,z,world);box(3.5,.18,.35,M.machine,15.2,1.5,z,world)}
+ // office container
+ box(7,3.2,4,M.dark,-14,1.6,-12,world);box(7.1,.12,4.1,M.cyan,-14,3.23,-12,world);
+ const sign=addTextSprite('ENGINEERING OFFICE');sign.position.set(-14,4.1,-12);world.add(sign);
+ // lights
+ for(let x=-14;x<=14;x+=7){const l=new THREE.PointLight(0xd5efff,45,15);l.position.set(x,7,0);scene.add(l)}
+ // outside door and yard hint
+ box(10,.15,8,mat('#384b55'),0,-.08,22,world);
+ const exit=addTextSprite('INDUSTRIAL PARK · LOCKED');exit.position.set(0,3,16.7);world.add(exit);
 }
-for(let z=-10;z<=10;z+=10) box(42,.08,.18,M.yellow,0,.05,z);
-
-// Conveyor: belt, side rails and rollers
-box(18,.55,1.8,M.dark,1,.8,-2,scene,true);
-box(17,.12,1.55,M.steel,1,1.12,-2);
-box(17,.18,.12,M.yellow,1,1.22,-2.82);
-box(17,.18,.12,M.yellow,1,1.22,-1.18);
-for(let x=-7;x<=9;x+=1.3){
- const roller=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,1.7,12),M.steel);
- roller.rotation.z=Math.PI/2; roller.position.set(x,1.05,-2); roller.castShadow=true; scene.add(roller);
+function makeCharacter(){
+ player=new THREE.Group();scene.add(player);player.position.set(0,0,12);
+ playerBody=new THREE.Group();player.add(playerBody);
+ // torso and workwear
+ const torso=box(.72,.95,.38,M.navy,0,1.45,0,playerBody);
+ box(.74,.13,.4,M.yellow,0,1.72,.01,playerBody);
+ // neck/head/helmet
+ cylinder(.13,.13,.18,M.skin,0,2.02,0,playerBody);
+ const head=mesh(new THREE.SphereGeometry(.24,16,12),M.skin,0,2.28,0,playerBody);
+ cylinder(.28,.28,.13,M.yellow,0,2.49,0,playerBody);
+ box(.45,.08,.32,M.yellow,0,2.43,0,playerBody);
+ // arms
+ const arms=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.48,1.78,0);playerBody.add(arm);
+  box(.2,.68,.22,M.navy,0,-.3,0,arm);cylinder(.11,.11,.15,M.skin,0,-.69,0,arm);arms.push(arm);
+ }
+ const legs=[];
+ for(const side of [-1,1]){
+  const leg=new THREE.Group();leg.position.set(side*.2,.98,0);playerBody.add(leg);
+  box(.25,.68,.28,mat('#263744'),0,-.34,0,leg);box(.29,.16,.43,M.dark,0,-.72,.08,leg);legs.push(leg);
+ }
+ player.userData={arms,legs,head};return player;
 }
-// Work cells, crates and storage
-for(let i=0;i<5;i++) box(1.1,1.1,1.1,i%2?M.orange:mat(0x9a633a),-16+i*2.2,.55,11,scene,true);
-box(5,1.2,2,M.blue,-18,.6,-6,scene,true);
-box(4,1.2,2,M.blue,18,.6,7,scene,true);
-box(4,.15,2,M.yellow,0,2.2,-2);
-
-// Machine models
-const machines=[];
-function makeMachine(name,type,x,z,color,cycle,availability){
- const g=new THREE.Group(); g.position.set(x,0,z); scene.add(g);
- box(2.4,1.65,2,mat(color),0,.9,0,g);
- box(2.55,.18,2.12,M.yellow,0,1.78,0,g);
- box(.72,.9,.16,M.dark,0,1.02,1.06,g);
- box(.35,.35,.12,M.green,.68,1.32,1.07,g);
- box(.65,.12,.65,M.steel,-.55,1.85,-.4,g);
- const pipe=box(.16,.7,.16,M.steel,.8,2.12,-.65,g); pipe.rotation.z=.25;
- box(.85,.28,.035,mat(0x132c3b),0,1.4,1.09,g);
- // Small status lamp
- const lamp=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),M.green);
- lamp.position.set(.72,1.34,1.16); g.add(lamp);
- const m={name,type,group:g,cycle,availability,condition:availability>95?'Good':'Needs attention'};
- machines.push(m); colliders.push({x,z,hx:1.35,hz:1.2});
- return m;
+function setup(){
+ scene=new THREE.Scene();scene.background=new THREE.Color('#091a28');scene.fog=new THREE.Fog('#091a28',35,78);
+ camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,150);
+ camera.position.set(0,2,16);
+ renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+ $('game').appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xb9e4ff,0x26323a,2.0));
+ const sun=new THREE.DirectionalLight(0xffe7bd,2.1);sun.position.set(-12,22,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+ createFactory();makeCharacter();
+ clock=new THREE.Clock();raycaster=new THREE.Raycaster();
+ addEventListener('resize',onResize);
+ $('boot').style.display='none';
 }
-makeMachine('CUTTING MACHINE 01','Wire cutting & stripping',-9,-7,0x286f91,4.8,98);
-makeMachine('CRIMPING PRESS 02','Terminal crimping process',2,7,0x477d83,2.6,96);
-makeMachine('ASSEMBLY STATION 03','Harness sub-assembly',13,-7,0x6d7780,12,91);
-
-// ---------- CHARACTER MODEL / PROCEDURAL ANIMATION ----------
-const player=new THREE.Group(); scene.add(player);
-const visual=new THREE.Group(); player.add(visual);
-const suit=mat(0x287da3), skin=mat(0xd6a77f), boot=mat(0x17232c), glove=mat(0x263844);
-const torso=new THREE.Mesh(new THREE.CylinderGeometry(.31,.36,.78,12),suit);
-torso.position.y=1.03; torso.castShadow=true; visual.add(torso);
-const chest=new THREE.Mesh(new THREE.BoxGeometry(.48,.26,.16),M.yellow);
-chest.position.set(0,1.16,.29); visual.add(chest);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.235,16,12),skin);
-head.position.y=1.62; head.castShadow=true; visual.add(head);
-const helmet=new THREE.Mesh(new THREE.SphereGeometry(.275,16,10,0,Math.PI*2,0,Math.PI/2),M.yellow);
-helmet.position.y=1.73; visual.add(helmet);
-const helmetBrim=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.055,16),M.yellow);
-helmetBrim.position.y=1.66; visual.add(helmetBrim);
-const pack=new THREE.Mesh(new THREE.BoxGeometry(.34,.48,.19),M.dark);
-pack.position.set(0,1.05,-.31); visual.add(pack);
-function limb(radiusTop,radiusBottom,length,material,x,y,z){
- const pivot=new THREE.Group(); pivot.position.set(x,y,z); visual.add(pivot);
- const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radiusTop,radiusBottom,length,10),material);
- mesh.position.y=-length/2; mesh.castShadow=true; pivot.add(mesh);
- return pivot;
+function onResize(){if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))}
+function setCamera(mode){
+ state.camera=mode;
+ document.querySelectorAll('[data-camera]').forEach(b=>b.classList.toggle('active',b.dataset.camera===mode));
+ $('crosshair').style.display=mode==='fps'?'block':'none';
+ $('lookHint').textContent=mode==='strategic'?'STRATEGIC VIEW · DRAG TO ORBIT · PINCH/SCROLL TO ZOOM':'JOYSTICK: MOVE · SWIPE AREA KANAN: LOOK · CAMERA: SWITCH';
 }
-const armL=limb(.105,.09,.58,suit,-.43,1.31,0);
-const armR=limb(.105,.09,.58,suit,.43,1.31,0);
-const handL=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),glove); handL.position.y=-.59; armL.add(handL);
-const handR=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),glove); handR.position.y=-.59; armR.add(handR);
-const legL=limb(.14,.105,.66,boot,-.19,.72,0);
-const legR=limb(.14,.105,.66,boot,.19,.72,0);
-const footL=new THREE.Mesh(new THREE.BoxGeometry(.22,.13,.36),boot); footL.position.set(0,-.65,.08); legL.add(footL);
-const footR=new THREE.Mesh(new THREE.BoxGeometry(.22,.13,.36),boot); footR.position.set(0,-.65,.08); legR.add(footR);
-player.position.set(0,0,14);
-
-// ---------- CAMERA MANAGER ----------
-let camMode='tps', yaw=0, pitch=-.12;
-let strategicHeight=23, strategicYaw=0;
-const cameraTarget=V();
-const cameraDesired=V();
-const cameraRay=new THREE.Raycaster();
-const cameraBlockers=[];
-for(const c of colliders){
- // Camera collision uses simplified boxes, but only machine/crate/workcell obstacles.
- if(c.hx<3 && c.hz<3) cameraBlockers.push(c);
-}
-function setCameraMode(mode){
- camMode=mode;
- document.querySelectorAll('[data-cam]').forEach(b=>b.classList.toggle('active',b.dataset.cam===mode));
- document.getElementById('modeLabel').textContent=mode==='fps'?'FIRST PERSON VIEW':mode==='tps'?'THIRD PERSON VIEW':'STRATEGIC OVERVIEW';
- visual.visible=mode!=='fps';
- toast(mode==='fps'?'First Person · Inspeksi detail':mode==='tps'?'Third Person · Eksplorasi':'Strategic · Overview area');
-}
-document.querySelectorAll('[data-cam]').forEach(b=>b.addEventListener('click',()=>setCameraMode(b.dataset.cam)));
 function updateCamera(dt){
- cameraTarget.set(player.position.x,camMode==='fps'?1.64:1.35,player.position.z);
- if(camMode==='fps'){
-  camera.position.copy(cameraTarget);
-  camera.rotation.order='YXZ';
-  camera.rotation.y=yaw;
-  camera.rotation.x=pitch;
-  camera.fov=68;
-  camera.updateProjectionMatrix();
- }else if(camMode==='tps'){
-  const distance=5.6, height=2.25;
-  cameraDesired.set(
-   player.position.x+Math.sin(yaw)*distance,
-   player.position.y+height,
-   player.position.z+Math.cos(yaw)*distance
-  );
-  // Prevent camera from sitting inside nearby factory equipment.
-  const dir=V().subVectors(cameraDesired,cameraTarget);
-  const dist=dir.length();
-  cameraRay.set(cameraTarget,dir.normalize());
-  let safeDist=dist;
-  for(const c of cameraBlockers){
-   const dx=c.x-cameraTarget.x,dz=c.z-cameraTarget.z;
-   const along=dx*dir.x+dz*dir.z;
-   if(along>0 && along<safeDist){
-    const side=Math.abs(dx*dir.z-dz*dir.x);
-    if(side < Math.max(c.hx,c.hz)+.45) safeDist=Math.max(1.8,along-.8);
-   }
-  }
-  const desired=cameraTarget.clone().addScaledVector(dir,safeDist);
-  camera.position.lerp(desired,1-Math.exp(-dt*9));
-  camera.lookAt(cameraTarget.x,cameraTarget.y+.18,cameraTarget.z);
-  camera.fov=65;
-  camera.updateProjectionMatrix();
+ const forward=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));
+ if(state.camera==='fps'){
+  const eye=player.position.clone().add(new THREE.Vector3(0,2.22,0));
+  camera.position.lerp(eye,.22);
+  const dir=new THREE.Vector3(Math.sin(state.look.x),state.look.y,Math.cos(state.look.x));
+  camera.lookAt(eye.clone().add(dir.multiplyScalar(8)));
+ }else if(state.camera==='tps'){
+  const target=player.position.clone().add(new THREE.Vector3(0,1.55,0));
+  const behind=new THREE.Vector3(-Math.sin(player.rotation.y)*5,2.8,-Math.cos(player.rotation.y)*5);
+  const desired=target.clone().add(behind);
+  camera.position.lerp(desired,.12);camera.lookAt(target);
  }else{
-  const h=strategicHeight;
-  camera.position.set(player.position.x+Math.sin(strategicYaw)*h*.15,h,player.position.z+Math.cos(strategicYaw)*h*.15);
-  camera.up.set(0,0,-1);
-  camera.lookAt(player.position.x,0,player.position.z);
-  camera.fov=55;
-  camera.updateProjectionMatrix();
+  const target=player.position.clone();const desired=target.clone().add(new THREE.Vector3(0,22,12));
+  camera.position.lerp(desired,.09);camera.lookAt(target);
  }
 }
-
-// ---------- CHARACTER CONTROLLER ----------
-let moveX=0,moveY=0,sprinting=false;
-let velocity=V();
-let animTime=0;
-const WALK_SPEED=4.0, RUN_SPEED=6.5, ACCEL=14, FRICTION=17;
-function collidesAt(x,z){
- const radius=.38;
- if(x < -27.8+radius || x > 27.8-radius || z < -19.8+radius || z > 19.8-radius) return true;
- for(const c of colliders){
-  const closestX=clamp(x,c.x-c.hx,c.x+c.hx);
-  const closestZ=clamp(z,c.z-c.hz,c.z+c.hz);
-  const dx=x-closestX,dz=z-closestZ;
-  if(dx*dx+dz*dz < radius*radius) return true;
+function clampPlayer(){
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-19,19);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-15,20);
+ // keep player outside machine footprints
+ for(const m of state.machines){
+  const dx=player.position.x-m.group.position.x,dz=player.position.z-m.group.position.z;
+  if(Math.abs(dx)<1.55&&Math.abs(dz)<1.35){const l=Math.hypot(dx,dz)||.001;player.position.x=m.group.position.x+dx/l*1.65;player.position.z=m.group.position.z+dz/l*1.45}
  }
- return false;
 }
-function updateCharacter(dt){
- let ix=moveX, iz=moveY;
- if(keys.KeyD||keys.ArrowRight) ix+=1;
- if(keys.KeyA||keys.ArrowLeft) ix-=1;
- if(keys.KeyW||keys.ArrowUp) iz-=1;
- if(keys.KeyS||keys.ArrowDown) iz+=1;
- const inputLen=Math.hypot(ix,iz);
- if(inputLen>1){ix/=inputLen;iz/=inputLen}
- // Movement direction is camera-relative, including the current yaw.
- const forward=V(-Math.sin(yaw),0,-Math.cos(yaw));
- const right=V(Math.cos(yaw),0,-Math.sin(yaw));
- const desired=forward.multiplyScalar(-iz).add(right.multiplyScalar(ix));
- if(desired.lengthSq()>0.0001) desired.normalize().multiplyScalar(sprinting?RUN_SPEED:WALK_SPEED);
- const rate=desired.lengthSq()>0?ACCEL:FRICTION;
- velocity.lerp(desired,1-Math.exp(-rate*dt));
- if(velocity.length()<.035 && desired.lengthSq()===0) velocity.set(0,0,0);
-
- const nextX=player.position.x+velocity.x*dt;
- const nextZ=player.position.z+velocity.z*dt;
- if(!collidesAt(nextX,player.position.z)) player.position.x=nextX; else velocity.x=0;
- if(!collidesAt(player.position.x,nextZ)) player.position.z=nextZ; else velocity.z=0;
-
- const speed=Math.hypot(velocity.x,velocity.z);
- if(speed>.12){
-  const targetRot=Math.atan2(velocity.x,velocity.z);
-  let diff=((targetRot-player.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
-  player.rotation.y+=diff*(1-Math.exp(-12*dt));
- }
- // Procedural locomotion: idle breathing + alternating arm/leg swing.
- const moving=speed>.15;
- const stride=moving?Math.min(1,speed/RUN_SPEED):0;
- animTime+=dt*(sprinting?12:8);
- const swing=moving?Math.sin(animTime)*.68*stride:0;
- legL.rotation.x=swing; legR.rotation.x=-swing;
- armL.rotation.x=-swing*.72-.08; armR.rotation.x=swing*.72-.08;
- torso.position.y=1.03+(moving?Math.abs(Math.sin(animTime*2))*.035:Math.sin(clock.elapsedTime*1.8)*.012);
- head.rotation.z=moving?Math.sin(animTime)*.025:0;
+function updatePlayer(dt){
+ if(state.camera==='strategic')return;
+ let x=state.move.x,z=-state.move.y;
+ if(keys.KeyW||keys.ArrowUp)z+=1;if(keys.KeyS||keys.ArrowDown)z-=1;
+ if(keys.KeyA||keys.ArrowLeft)x-=1;if(keys.KeyD||keys.ArrowRight)x+=1;
+ const len=Math.hypot(x,z);if(len>1){x/=len;z/=len}
+ const speed=state.sprint?7.2:4.1;
+ const angle=state.look.x;
+ const vx=(x*Math.cos(angle)+z*Math.sin(angle))*speed*dt;
+ const vz=(-x*Math.sin(angle)+z*Math.cos(angle))*speed*dt;
+ player.position.x+=vx;player.position.z+=vz;clampPlayer();
+ const moving=len>.08;
+ if(moving){player.rotation.y=Math.atan2(vx,vz);state.walkPhase+=dt*(state.sprint?13:8)}
+ const swing=moving?Math.sin(state.walkPhase)*.55:0;
+ player.userData.legs[0].rotation.x=swing;player.userData.legs[1].rotation.x=-swing;
+ player.userData.arms[0].rotation.x=-swing*.7;player.userData.arms[1].rotation.x=swing*.7;
+ playerBody.position.y=moving?Math.abs(Math.sin(state.walkPhase*2))*.035:0;
 }
-
-// ---------- INTERACTION ----------
 function nearestMachine(){
- let best=null,dist=Infinity;
- for(const m of machines){
-  const d=player.position.distanceTo(m.group.position);
-  if(d<dist){dist=d;best=m;}
+ let nearest=null,best=3.2;
+ for(const m of state.machines){const d=player.position.distanceTo(new THREE.Vector3(m.group.position.x,0,m.group.position.z));if(d<best){best=d;nearest=m}}
+ return nearest;
+}
+function updateProximity(){
+ state.nearby=nearestMachine();
+ $('interact').textContent=state.nearby?'INSPECT':'INTERACT';
+ $('objectiveText').textContent=state.questStep===0?'Dekati mesin Assembly Press A untuk melakukan inspeksi.':state.questStep===1?'Kumpulkan data cycle time pada tiga mesin.':state.questStep===2?'Buka Engineering Office dan evaluasi bottleneck.':'Misi pertama selesai. Lanjutkan eksplorasi pabrik.';
+}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),2300)}
+function addXP(n,reason){state.xp+=n;while(state.xp>=state.xpNext){state.xp-=state.xpNext;state.level++;state.xpNext=Math.round(state.xpNext*1.35);toast('LEVEL UP · LEVEL '+state.level)}$('xpFill').style.width=(state.xp/state.xpNext*100)+'%';$('xpText').textContent=`${state.xp} / ${state.xpNext} XP`;$('rank').textContent=state.level>=5?'ENGINEER':'JUNIOR ENGINEER';toast(`+${n} XP · ${reason}`);saveGame()}
+function openModal(eyebrow,title,body,actions=[]){
+ state.modal=true;$('modal').style.display='grid';$('modalEyebrow').textContent=eyebrow;$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modalActions').innerHTML='';
+ actions.forEach(a=>{const b=document.createElement('button');b.textContent=a.label;b.className=a.primary?'primary':'';b.onclick=()=>{a.action();};$('modalActions').appendChild(b)});
+}
+function closeModal(){state.modal=false;$('modal').style.display='none'}
+function inspectMachine(m){
+ m.inspected=true;
+ const body=`<p><b>${m.name}</b> · ${m.type} Process</p>
+ <div class="statGrid">
+ <div class="stat"><small>Cycle Time</small><b>${m.cycle} sec / unit</b></div>
+ <div class="stat"><small>Capacity</small><b>${m.capacity} unit / min</b></div>
+ <div class="stat"><small>Machine Status</small><b style="color:var(--green)">${m.status}</b></div>
+ <div class="stat"><small>Equipment Health</small><b>${m.health}%</b></div>
+ <div class="stat"><small>Material Buffer</small><b>${m.material} unit</b></div>
+ <div class="stat"><small>Shift Output</small><b>${m.output} unit</b></div></div>
+ <p>Catatan inspeksi: amati cycle time, kondisi equipment, ketersediaan material, dan output aktual. Data ini akan dipakai untuk analisis awal.</p>`;
+ const actions=[{label:'RECORD INSPECTION',primary:true,action:()=>{if(!m.inspectedRecorded){m.inspectedRecorded=true;addXP(25,'Machine inspection recorded');if(state.questStep===0)state.questStep=1;}closeModal();updateProximity();}}];
+ if(m.status==='RUNNING')actions.push({label:'STOP MACHINE (TEST)',action:()=>{m.status='STOPPED';m.lamp.material=M.red;closeModal();toast(m.name+' stopped');}});
+ else actions.push({label:'RESTART MACHINE',action:()=>{m.status='RUNNING';m.lamp.material=M.green;closeModal();toast(m.name+' restarted');}});
+ openModal('EQUIPMENT INSPECTION',m.name,body,actions);
+}
+function interact(){
+ if(state.modal)return;
+ const m=state.nearby;
+ if(m){inspectMachine(m);return}
+ const officeDistance=player.position.distanceTo(new THREE.Vector3(-14,0,-12));
+ if(officeDistance<5){
+  openModal('ENGINEERING WORKSPACE','Engineering Office',`<p>Terminal engineering siap digunakan. Data produksi shift ini dapat dianalisis untuk menentukan proses dengan cycle time tertinggi.</p><div class="statGrid"><div class="stat"><small>Active Machines</small><b>${state.machines.filter(x=>x.status==='RUNNING').length} / 3</b></div><div class="stat"><small>Total Output</small><b>${state.machines.reduce((a,x)=>a+x.output,0)} unit</b></div><div class="stat"><small>Highest Cycle Time</small><b>${Math.max(...state.machines.map(x=>x.cycle))} sec</b></div><div class="stat"><small>Career Reputation</small><b>${state.reputation}</b></div></div><p>Prototype berikutnya akan menambahkan Time Study, OEE, Line Balancing, dan root cause analysis.</p>`,[{label:'RUN BASIC BOTTLENECK CHECK',primary:true,action:()=>{const active=state.machines.filter(x=>x.status==='RUNNING');const slow=active.sort((a,b)=>b.cycle-a.cycle)[0];state.questStep=3;state.reputation+=10;addXP(40,'Basic bottleneck analysis');closeModal();toast('Bottleneck candidate: '+(slow?.name||'No active machine'));updateProximity();}}]);
+ }else toast('Dekati mesin atau Engineering Office untuk berinteraksi.');
+}
+function updateSimulation(dt){
+ state.elapsed+=dt;
+ if(state.elapsed>=1){state.elapsed=0;state.shiftMinutes+=1/60;
+  for(const m of state.machines){if(m.status==='RUNNING'&&m.material>0){m.output+=Math.max(0,60/m.cycle/60);m.material-=.015;if(m.material<0)m.material=0;if(m.material===0)m.status='STARVED'}}
+  const hh=8+Math.floor(state.shiftMinutes/60-8),mm=Math.floor(state.shiftMinutes%60);
+  $('clock').textContent=`SHIFT 1 · ${String(Math.max(8,hh)).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
  }
- return dist<4.5?best:null;
 }
-function toast(t){
- const el=document.getElementById('toast');el.textContent=t;el.style.display='block';
- clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display='none',1500);
+function saveGame(){
+ try{const data={profession:state.profession,level:state.level,xp:state.xp,xpNext:state.xpNext,reputation:state.reputation,questStep:state.questStep,player:{x:player.position.x,z:player.position.z},machines:state.machines.map(m=>({status:m.status,output:m.output,material:m.material,health:m.health,inspectedRecorded:m.inspectedRecorded}))};localStorage.setItem('fes_save_v2',JSON.stringify(data));state.saved=true}catch(e){console.warn('Save unavailable',e)}
 }
-function inspect(){
- const m=nearestMachine();
- if(!m){toast('Tidak ada mesin dalam jangkauan inspeksi.');return;}
- document.getElementById('machineName').textContent=m.name;
- document.getElementById('machineType').textContent=m.type;
- document.getElementById('machineCycle').textContent=m.cycle+' sec/unit';
- document.getElementById('machineAvail').textContent=m.availability+'%';
- document.getElementById('machineCondition').textContent=m.condition;
- document.getElementById('machineStatus').textContent='RUNNING';
- document.getElementById('machinePanel').style.display='block';
+function loadGame(){
+ try{const d=JSON.parse(localStorage.getItem('fes_save_v2')||'null');if(!d)return false;
+ state.profession=d.profession||state.profession;state.level=d.level||1;state.xp=d.xp||0;state.xpNext=d.xpNext||100;state.reputation=d.reputation||0;state.questStep=d.questStep||0;
+ if(d.player){player.position.x=d.player.x||0;player.position.z=d.player.z||12}
+ if(d.machines)d.machines.forEach((v,i)=>{if(state.machines[i])Object.assign(state.machines[i],v)});
+ $('xpFill').style.width=(state.xp/state.xpNext*100)+'%';$('xpText').textContent=`${state.xp} / ${state.xpNext} XP`;return true;
+ }catch(e){return false}
 }
-document.getElementById('interact').addEventListener('click',inspect);
-document.getElementById('closePanel').addEventListener('click',()=>document.getElementById('machinePanel').style.display='none');
-
-// ---------- MOBILE INPUT ----------
-const joy=document.getElementById('joystick'), stick=document.getElementById('stick');
-let joyPointer=null;
-function joyMove(e){
- const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
- let dx=e.clientX-cx,dy=e.clientY-cy;const max=(r.width/2)-19,len=Math.hypot(dx,dy);
- if(len>max){dx=dx/len*max;dy=dy/len*max;}
- stick.style.transform=`translate(${dx}px,${dy}px)`;
- moveX=dx/max;moveY=dy/max;
+function startGame(isContinue=false){
+ if(isContinue)loadGame();
+ state.started=true;$('startScreen').style.display='none';$('hud').style.display='block';
+ const prof=professions.find(p=>p.id===state.profession)||professions[1];$('playerName').textContent=prof.name+' · LV '+state.level;
+ updateProximity();setCamera('tps');toast('Welcome to the factory. Your shift has started.');
 }
-joy.addEventListener('pointerdown',e=>{e.preventDefault();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e);});
-joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)joyMove(e);});
-function joyEnd(e){if(e.pointerId===joyPointer){joyPointer=null;moveX=0;moveY=0;stick.style.transform='translate(0,0)';}}
-joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
-
-const sprintBtn=document.getElementById('sprint');
-function setSprint(v){sprinting=v;sprintBtn.classList.toggle('active',v);}
-sprintBtn.addEventListener('pointerdown',e=>{e.preventDefault();setSprint(true);});
-['pointerup','pointercancel','pointerleave'].forEach(ev=>sprintBtn.addEventListener(ev,()=>setSprint(false)));
-
-// Swipe on scene rotates camera. UI controls remain independently touchable.
-let lookPointer=null,lastX=0,lastY=0;
-renderer.domElement.addEventListener('pointerdown',e=>{
- if(e.pointerType==='mouse' && e.button!==0)return;
- lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;
- renderer.domElement.setPointerCapture(e.pointerId);
-});
-renderer.domElement.addEventListener('pointermove',e=>{
- if(lookPointer!==e.pointerId)return;
- const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
- if(camMode==='strategic'){
-  strategicYaw-=dx*.004;
-  strategicHeight=clamp(strategicHeight+dy*.035,14,38);
- }else{
-  yaw-=dx*.0045;
-  pitch=clamp(pitch-dy*.0035,-.85,.45);
- }
-});
-renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)lookPointer=null;});
-renderer.domElement.addEventListener('pointercancel',e=>{if(e.pointerId===lookPointer)lookPointer=null;});
-
-// Keyboard support for desktop testing
-const keys={};
-window.addEventListener('keydown',e=>{
- keys[e.code]=true;
- if(e.code==='KeyE')inspect();
- if(e.code==='ShiftLeft'||e.code==='ShiftRight')setSprint(true);
-});
-window.addEventListener('keyup',e=>{
- keys[e.code]=false;
- if(e.code==='ShiftLeft'||e.code==='ShiftRight')setSprint(false);
-});
-window.addEventListener('blur',()=>{setSprint(false);moveX=0;moveY=0;});
-
-// ---------- MAIN LOOP ----------
-let lastHint='';
+function renderProfessionCards(){
+ const wrap=$('professionList');wrap.innerHTML='';
+ professions.forEach(p=>{const b=document.createElement('button');b.className='prof'+(p.id===state.profession?' selected':'');b.innerHTML=`<b>${p.name}</b><span>${p.desc}</span>`;b.onclick=()=>{state.profession=p.id;renderProfessionCards();$('professionDescription').textContent=p.desc};wrap.appendChild(b)});
+}
+function bindControls(){
+ document.querySelectorAll('[data-camera]').forEach(b=>b.addEventListener('click',()=>setCamera(b.dataset.camera)));
+ $('newGameBtn').onclick=()=>{state.level=1;state.xp=0;state.xpNext=100;state.questStep=0;state.reputation=0;startGame(false)};
+ $('continueBtn').onclick=()=>startGame(true);
+ $('interact').onclick=interact;$('closeModal').onclick=closeModal;
+ $('sprintBtn').onpointerdown=()=>state.sprint=true;$('sprintBtn').onpointerup=()=>state.sprint=false;$('sprintBtn').onpointerleave=()=>state.sprint=false;
+ $('mapBtn').onclick=()=>openModal('FACILITY MAP','Assembly Hall',`<p>Area aktif: Main Factory · Assembly Hall</p><div class="statGrid"><div class="stat"><small>Assembly Press A</small><b>West Cell</b></div><div class="stat"><small>Wire Cutter B</small><b>Center Cell</b></div><div class="stat"><small>Inspection C</small><b>East Cell</b></div><div class="stat"><small>Engineering Office</small><b>North-West</b></div></div><p>Industrial Park dan fasilitas eksternal akan dibuka melalui progression career.</p>`,[{label:'CLOSE',primary:true,action:closeModal}]);
+ const joy=$('joystick'),stick=$('stick');
+ joy.addEventListener('pointerdown',e=>{joystickActive=true;joy.setPointerCapture(e.pointerId);const r=joy.getBoundingClientRect();joyOrigin={x:r.left+r.width/2,y:r.top+r.height/2};moveJoy(e)});
+ joy.addEventListener('pointermove',e=>{if(joystickActive)moveJoy(e)});
+ const endJoy=()=>{joystickActive=false;state.move.x=0;state.move.y=0;stick.style.transform='translate(0px,0px)'};
+ joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
+ function moveJoy(e){const dx=e.clientX-joyOrigin.x,dy=e.clientY-joyOrigin.y,max=42,l=Math.hypot(dx,dy),scale=l>max?max/l:1;const x=dx*scale,y=dy*scale;stick.style.transform=`translate(${x}px,${y}px)`;state.move.x=x/max;state.move.y=y/max}
+ renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX<innerWidth*.38&&e.clientY>innerHeight*.55)return;lookPointer={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});
+ renderer.domElement.addEventListener('pointermove',e=>{if(!lookPointer||lookPointer.id!==e.pointerId||state.camera==='strategic')return;const dx=e.clientX-lookPointer.x,dy=e.clientY-lookPointer.y;lookPointer.x=e.clientX;lookPointer.y=e.clientY;state.look.x-=dx*.006;state.look.y=THREE.MathUtils.clamp(state.look.y+dy*.003,-.35,.35)});
+ renderer.domElement.addEventListener('pointerup',()=>lookPointer=null);renderer.domElement.addEventListener('pointercancel',()=>lookPointer=null);
+ addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact();if(e.code==='ShiftLeft')state.sprint=true});
+ addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='ShiftLeft')state.sprint=false});
+ addEventListener('contextmenu',e=>e.preventDefault());
+}
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
- updateCharacter(dt);
- updateCamera(dt);
- const near=nearestMachine();
- const hint=near?`MESIN TERDEKAT: ${near.name} · INTERACT`:'Jelajahi area dan dekati mesin untuk inspeksi.';
- if(hint!==lastHint){document.getElementById('hint').textContent=hint;lastHint=hint;}
+ if(state.started&&!state.modal){updatePlayer(dt);updateCamera(dt);updateSimulation(dt);updateProximity()}
  renderer.render(scene,camera);
 }
-setCameraMode('tps');
-animate();
-
-window.addEventListener('resize',()=>{
- camera.aspect=window.innerWidth/window.innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(window.innerWidth,window.innerHeight);
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
-});
-document.getElementById('machinePanel').addEventListener('pointerdown',e=>e.stopPropagation());
-
-// Basic runtime diagnostics
-if(!renderer.capabilities.isWebGL2) toast('Peringatan: WebGL 2 tidak terdeteksi.');
-else toast('Prototype 02 siap · Character & Camera System');
+function boot(){
+ try{setup();renderProfessionCards();bindControls();animate()}catch(err){$('boot').textContent='GAME ERROR: '+err.message;console.error(err)}
+}
+boot();
 </script>
 </body>
 </html>
