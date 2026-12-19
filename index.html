@@ -61,6 +61,10 @@ h1{font-size:clamp(24px,5vw,42px);line-height:1.05;margin:9px 0}h2{font-size:19p
  .professions{grid-template-columns:repeat(2,1fr)}.screenCard{padding:16px}
 }
 @media(orientation:portrait) and (max-width:800px){#mobileHint{display:block;position:fixed;z-index:80;top:50%;left:50%;transform:translate(-50%,-50%);padding:14px 18px;background:#071521ed;border:1px solid var(--cyan);border-radius:12px;text-align:center;font-size:12px;pointer-events:none}}
+
+#actions button{box-shadow:0 5px 18px #0005}
+#engineeringBtn,#careerBtn,#questBtn,#buildBtn{min-width:96px!important;font-size:10px;letter-spacing:.04em}
+@media(max-width:650px){#engineeringBtn,#careerBtn,#questBtn,#buildBtn{min-width:82px!important;font-size:9px;padding:8px 7px}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
@@ -82,7 +86,7 @@ h1{font-size:clamp(24px,5vw,42px);line-height:1.05;margin:9px 0}h2{font-size:19p
  </div>
 </div>
 <div id="hud">
- <div id="brand" class="panel"><b>FACTORY ENGINEER SIMULATOR</b><small>INDUSTRIAL RPG · PROTOTYPE 02</small></div>
+ <div id="brand" class="panel"><b>FACTORY ENGINEER SIMULATOR</b><small>INDUSTRIAL RPG · PROTOTYPE 03 · ENGINEERING RPG</small></div>
  <div id="status" class="panel">AREA: <strong>ASSEMBLY HALL</strong><br><span id="clock">SHIFT 1 · 08:00</span></div>
  <div id="playerCard" class="panel"><strong id="rank">JUNIOR ENGINEER</strong><div id="playerName">Industrial Engineer · LV 1</div><div id="xpTrack"><div id="xpFill"></div></div><small id="xpText">0 / 100 XP</small></div>
  <div id="cameraBar"><button data-camera="fps" class="active">FPS</button><button data-camera="tps">TPS</button><button data-camera="strategic">STRATEGIC</button></div>
@@ -90,6 +94,8 @@ h1{font-size:clamp(24px,5vw,42px);line-height:1.05;margin:9px 0}h2{font-size:19p
  <div id="crosshair"></div>
  <div id="joystick"><div id="stick"></div></div>
  <div id="actions">
+  <div class="smallrow"><button id="engineeringBtn">ENGINEERING</button><button id="careerBtn">CAREER</button></div>
+  <div class="smallrow"><button id="questBtn">QUEST LOG</button><button id="buildBtn">LAYOUT</button></div>
   <div class="smallrow"><button id="sprintBtn">SPRINT</button><button id="mapBtn">MAP</button></div>
   <button id="interact" class="primary">INTERACT</button>
  </div>
@@ -319,10 +325,10 @@ function updateSimulation(dt){
  }
 }
 function saveGame(){
- try{const data={profession:state.profession,level:state.level,xp:state.xp,xpNext:state.xpNext,reputation:state.reputation,questStep:state.questStep,player:{x:player.position.x,z:player.position.z},machines:state.machines.map(m=>({status:m.status,output:m.output,material:m.material,health:m.health,inspectedRecorded:m.inspectedRecorded}))};localStorage.setItem('fes_save_v2',JSON.stringify(data));state.saved=true}catch(e){console.warn('Save unavailable',e)}
+ try{const data={profession:state.profession,level:state.level,xp:state.xp,xpNext:state.xpNext,reputation:state.reputation,questStep:state.questStep,player:{x:player.position.x,z:player.position.z},machines:state.machines.map(m=>({status:m.status,output:m.output,material:m.material,health:m.health,inspectedRecorded:m.inspectedRecorded}))};localStorage.setItem('fes_save_v3',JSON.stringify(data));state.saved=true}catch(e){console.warn('Save unavailable',e)}
 }
 function loadGame(){
- try{const d=JSON.parse(localStorage.getItem('fes_save_v2')||'null');if(!d)return false;
+ try{const d=JSON.parse(localStorage.getItem('fes_save_v3')||'null');if(!d)return false;
  state.profession=d.profession||state.profession;state.level=d.level||1;state.xp=d.xp||0;state.xpNext=d.xpNext||100;state.reputation=d.reputation||0;state.questStep=d.questStep||0;
  if(d.player){player.position.x=d.player.x||0;player.position.z=d.player.z||12}
  if(d.machines)d.machines.forEach((v,i)=>{if(state.machines[i])Object.assign(state.machines[i],v)});
@@ -359,6 +365,29 @@ function bindControls(){
  addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='ShiftLeft')state.sprint=false});
  addEventListener('contextmenu',e=>e.preventDefault());
 }
+
+// ===== PROTOTYPE 03: ENGINEERING RPG SYSTEMS =====
+const engineeringData={timeStudy:[],countermeasure:null,layoutMode:false,selectedTab:'overview',completed:[]};
+function engineeringWorkspace(tab='overview'){
+ engineeringData.selectedTab=tab;
+ const total=state.machines.reduce((a,m)=>a+m.output,0), active=state.machines.filter(m=>m.status==='RUNNING').length;
+ const bottleneck=[...state.machines].sort((a,b)=>b.cycle-a.cycle)[0];
+ const ideal=state.machines.reduce((a,m)=>a+60/m.cycle,0);
+ const actual=state.machines.reduce((a,m)=>a+(m.status==='RUNNING'?60/m.cycle:0),0);
+ let body='';
+ if(tab==='overview') body=`<p>ENGINEERING CONTROL CENTER · Shift performance and process diagnostics.</p><div class="statGrid"><div class="stat"><small>Active Equipment</small><b>${active}/3</b></div><div class="stat"><small>Accumulated Output</small><b>${total.toFixed(1)} units</b></div><div class="stat"><small>Potential Bottleneck</small><b>${bottleneck.name}</b></div><div class="stat"><small>Rated Capacity</small><b>${ideal.toFixed(1)} unit/min</b></div></div><p><b>Engineering assessment</b><br>${bottleneck.name} memiliki cycle time tertinggi (${bottleneck.cycle} detik/unit). Validasi dengan observasi aktual sebelum memutuskan countermeasure.</p>`;
+ if(tab==='timestudy') body=`<p><b>TIME STUDY WORKSHEET</b><br>Catat elemen kerja dan waktu observasi. Nilai ini merupakan data simulasi, bukan standar industri aktual.</p><div class="statGrid"><div class="stat"><small>Process</small><b>${bottleneck.name}</b></div><div class="stat"><small>Current CT</small><b>${bottleneck.cycle} sec</b></div></div><label>Observed cycle time (seconds)</label><input id="observedCT" type="number" min="1" step="0.1" value="${bottleneck.cycle}" style="width:100%;padding:12px;margin:8px 0;background:#132b3d;color:white;border:1px solid #456;border-radius:8px"><label>Number of observations</label><input id="obsCount" type="number" min="1" max="30" value="5" style="width:100%;padding:12px;margin:8px 0;background:#132b3d;color:white;border:1px solid #456;border-radius:8px"><div id="studyResult" class="stat">Input waktu observasi lalu pilih CALCULATE.</div>`;
+ if(tab==='oee') body=`<p><b>OEE ANALYSIS</b> · Availability × Performance × Quality</p><div class="statGrid"><div class="stat"><small>Availability</small><b>${(state.machines.filter(m=>m.status==='RUNNING').length/3*100).toFixed(1)}%</b></div><div class="stat"><small>Performance proxy</small><b>${(actual/Math.max(ideal,0.01)*100).toFixed(1)}%</b></div><div class="stat"><small>Quality</small><b>98.0%</b></div><div class="stat"><small>Indicative OEE</small><b>${(state.machines.filter(m=>m.status==='RUNNING').length/3*actual/Math.max(ideal,.01)*98).toFixed(1)}%</b></div></div><p>Catatan: availability saat ini dihitung dari status mesin aktif, belum dari planned production time dan downtime historis. OEE ini indikator prototipe.</p>`;
+ if(tab==='balance') body=`<p><b>LINE BALANCING</b> · Bandingkan beban proses terhadap takt time.</p><div class="statGrid">${state.machines.map(m=>`<div class="stat"><small>${m.name}</small><b>${m.cycle}s / unit</b><br><small>${m.status}</small></div>`).join('')}</div><p>Cycle time tertinggi: <b>${bottleneck.name}</b>. Rekomendasi awal: lakukan work element breakdown, cek pembagian kerja, lalu uji perpindahan elemen kerja sebelum menambah mesin.</p>`;
+ if(tab==='fmea') body=`<p><b>FMEA QUICK ASSESSMENT</b> · Contoh risiko untuk latihan.</p><div class="statGrid"><div class="stat"><small>Failure Mode</small><b>Machine breakdown</b></div><div class="stat"><small>Severity</small><b>7 / 10</b></div><div class="stat"><small>Occurrence</small><b>4 / 10</b></div><div class="stat"><small>Detection</small><b>5 / 10</b></div></div><p><b>RPN = 7 × 4 × 5 = 140</b><br>Countermeasure: preventive inspection, lubrication checklist, dan monitoring abnormal noise.</p>`;
+ const tabs=['overview','timestudy','oee','balance','fmea'];
+ openModal('ENGINEERING WORKSPACE','Industrial Engineering Terminal',body,[...tabs.map(t=>({label:t.toUpperCase(),action:()=>engineeringWorkspace(t)})),...(tab==='timestudy'?[{label:'CALCULATE',primary:true,action:()=>{const ct=Number(document.getElementById('observedCT')?.value),n=Number(document.getElementById('obsCount')?.value);if(!(ct>0&&n>0)){toast('Input harus lebih dari nol');return}engineeringData.timeStudy.push({ct,n,date:Date.now()});const el=document.getElementById('studyResult');if(el)el.innerHTML=`<b>Average observed CT: ${ct.toFixed(2)} sec</b><br>Estimated capacity: ${(3600/ct).toFixed(1)} unit/hour<br>Observations: ${n}<br><small>Rating factor dan allowance belum diterapkan.</small>`;addXP(15,'Time study completed')}}]:[])]);
+}
+function careerPanel(){const p=professions.find(x=>x.id===state.profession)||professions[1];openModal('CAREER DEVELOPMENT','Engineer Profile',`<p><b>${p.name}</b> · ${state.level===1?'Junior Engineer':state.level<5?'Engineer':'Senior Engineer'}</p><div class="statGrid"><div class="stat"><small>Level</small><b>${state.level}</b></div><div class="stat"><small>XP</small><b>${state.xp}/${state.xpNext}</b></div><div class="stat"><small>Reputation</small><b>${state.reputation}</b></div><div class="stat"><small>Completed assignments</small><b>${engineeringData.completed.length}</b></div></div><p><b>Skill development</b><br>Work Study · Production Systems · Quality Fundamentals · Reliability · Safety Management · Leadership</p><p>Skill points and branching specialization will be expanded in the next milestone. XP currently represents career experience.</p>`,[{label:'SAVE CAREER',primary:true,action:()=>{saveGame();toast('Career saved')}}]);}
+function questPanel(){openModal('MISSION CONTROL','Quest Log',`<p><b>MAIN QUEST 001 · THE UNEXPECTED BOTTLENECK</b></p><div class="statGrid"><div class="stat"><small>Objective 1</small><b>${state.questStep>=1?'COMPLETED':'Inspect production equipment'}</b></div><div class="stat"><small>Objective 2</small><b>${state.questStep>=3?'COMPLETED':'Analyze process capacity'}</b></div><div class="stat"><small>Reward</small><b>65 XP · 10 Reputation</b></div><div class="stat"><small>Current progress</small><b>${state.questStep>=3?'Ready to close':'In progress'}</b></div></div><p>Briefing: Production Supervisor melaporkan output tidak mencapai target. Lakukan inspeksi, identifikasi kandidat bottleneck, dan usulkan perbaikan berbasis data.</p>`,[{label:'OPEN ENGINEERING TERMINAL',primary:true,action:()=>engineeringWorkspace('overview')},{label:'COMPLETE ASSIGNMENT',action:()=>{if(state.questStep<3){toast('Selesaikan inspeksi dan analisis terlebih dahulu');return}if(!engineeringData.completed.includes('Q001')){engineeringData.completed.push('Q001');state.reputation+=10;addXP(65,'Quest completed')}closeModal()}}]);}
+function layoutPanel(){setCamera('strategic');openModal('FACILITY PLANNING','Strategic Layout Mode',`<p>Strategic View aktif. Gunakan kontrol berikut untuk melakukan relayout sederhana. Perubahan posisi berlaku langsung pada mesin di area produksi.</p><div class="actionList">${state.machines.map((m,i)=>`<button data-layout-machine="${i}">${m.name} · X ${m.group.position.x.toFixed(1)} / Z ${m.group.position.z.toFixed(1)}</button>`).join('')}</div><p>Catatan: grid snapping, collision validation, material-flow simulation, dan undo/redo direncanakan untuk versi berikutnya.</p>`,[{label:'CLOSE LAYOUT',primary:true,action:closeModal}]);document.querySelectorAll('[data-layout-machine]').forEach(b=>b.onclick=()=>{const m=state.machines[Number(b.dataset.layoutMachine)];m.group.position.x=Math.max(-16,Math.min(16,m.group.position.x+2));toast(m.name+' moved +2m on X axis');saveGame();layoutPanel()})}
+$('engineeringBtn').onclick=()=>engineeringWorkspace('overview');$('careerBtn').onclick=careerPanel;$('questBtn').onclick=questPanel;$('buildBtn').onclick=layoutPanel;
+
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
