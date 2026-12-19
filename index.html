@@ -48,10 +48,20 @@ button{color:var(--white);font:inherit;cursor:pointer;touch-action:manipulation}
  <div class="stat"><span>Condition</span><b id="machineCondition">Good</b></div>
  <button id="closePanel">CLOSE INSPECTION</button>
 </div>
-<div id="toast"></div>
+<div id="toast"></div><div id="errorBox" style="display:none;position:fixed;left:12px;right:12px;top:50%;transform:translateY(-50%);z-index:99;background:#2b1010;color:#fff;padding:14px;border:1px solid #ff7777;border-radius:12px;font:12px/1.5 system-ui;white-space:pre-wrap"></div>
 <div id="footer">Prototype controls: joystick / WASD · swipe layar untuk mengubah arah pandang</div>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script>
+window.addEventListener('error', function(e) {
+ const box=document.getElementById('errorBox');
+ if(box){box.style.display='block';box.textContent='GAME ERROR\\n'+(e.message||'Unknown error')+'\\n'+(e.filename||'')+':'+(e.lineno||'');}
+});
+window.addEventListener('unhandledrejection', function(e) {
+ const box=document.getElementById('errorBox');
+ if(box){box.style.display='block';box.textContent='MODULE ERROR\\n'+String(e.reason||e);}
+});
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -110,7 +120,13 @@ makeMachine('ASSEMBLY STATION 03','Harness sub-assembly',13,-7,0x6d7780,12,91);
 
 // Simple playable engineer character
 const player=new THREE.Group();scene.add(player);
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.72,4,8),blue);body.position.y=.9;body.castShadow=true;player.add(body);
+// Use core geometries: CapsuleGeometry is not part of the Three.js core namespace.
+const body=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.72,16),blue);
+body.position.y=.9;body.castShadow=true;player.add(body);
+const bodyTop=new THREE.Mesh(new THREE.SphereGeometry(.34,16,10),blue);
+bodyTop.position.y=1.26;bodyTop.scale.y=.55;bodyTop.castShadow=true;player.add(bodyTop);
+const bodyBottom=new THREE.Mesh(new THREE.SphereGeometry(.34,16,10),blue);
+bodyBottom.position.y=.54;bodyBottom.scale.y=.55;bodyBottom.castShadow=true;player.add(bodyBottom);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.24,16,12),mat(0xd6a77f));head.position.y=1.55;head.castShadow=true;player.add(head);
 const helmet=new THREE.Mesh(new THREE.SphereGeometry(.27,16,8,0,Math.PI*2,0,Math.PI/2),yellow);helmet.position.y=1.67;player.add(helmet);
 const pack=box(.42,.5,.2,dark,0,1.05,-.34,player);
